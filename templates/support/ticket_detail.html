@@ -1,0 +1,261 @@
+{% extends "support/base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-10">
+
+        <!-- ==========================================
+             PAGE HEADER
+        =========================================== -->
+
+        <div class="card shadow border-0 mb-4">
+
+            <div class="card-header bg-primary text-white">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <h4 class="mb-0">
+                        <i class="bi bi-ticket-detailed-fill"></i>
+                        Ticket Details
+                    </h4>
+
+                    <span class="badge bg-light text-dark fs-6">
+                        {{ ticket.ticket_number }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================================
+             TICKET INFORMATION
+        =========================================== -->
+
+        <div class="card shadow border-0">
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <!-- Client Name -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Client Name</h6>
+
+                        <h5>{{ ticket.client_name }}</h5>
+
+                    </div>
+
+                    <!-- Contact -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Phone Number or Email</h6>
+
+                        <h5>{{ ticket.phone_number }}</h5>
+
+                    </div>
+
+                    <!-- Issue -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Issue Title</h6>
+
+                        <h5>{{ ticket.issue_title }}</h5>
+
+                    </div>
+
+                    <!-- Technician -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Assigned Technician</h6>
+
+                        <h5>
+                            {{ ticket.assigned_to|default:"Not Assigned" }}
+                        </h5>
+
+                    </div>
+
+                    <!-- Priority -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Priority</h6>
+
+                        {% if ticket.priority == "High" %}
+
+                            <span class="badge bg-danger fs-6">
+                                High
+                            </span>
+
+                        {% elif ticket.priority == "Medium" %}
+
+                            <span class="badge bg-warning text-dark fs-6">
+                                Medium
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success fs-6">
+                                Low
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Status -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Status</h6>
+
+                        {% if ticket.status == "Resolved" %}
+
+                            <span class="badge bg-success fs-6">
+                                Resolved
+                            </span>
+
+                        {% elif ticket.status == "In Progress" %}
+
+                            <span class="badge bg-info fs-6">
+                                In Progress
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary fs-6">
+                                Pending
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Date Created -->
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Date Created</h6>
+
+                        <h5>
+                            {{ ticket.created_at|date:"d M Y, H:i" }}
+                        </h5>
+
+                    </div>
+
+                    <!-- Last Updated -->
+
+                    {% if ticket.updated_at %}
+
+                    <div class="col-md-6 mb-4">
+
+                        <h6 class="text-muted">Last Updated</h6>
+
+                        <h5>
+                            {{ ticket.updated_at|date:"d M Y, H:i" }}
+                        </h5>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <hr>
+
+                <!-- ==========================================
+                     ISSUE DESCRIPTION
+                =========================================== -->
+
+                <h5>
+                    <i class="bi bi-file-text"></i>
+                    Issue Description
+                </h5>
+
+                <div class="p-3 bg-light rounded border">
+
+                    {{ ticket.description|linebreaks }}
+
+                </div>
+
+                <hr>
+
+                <!-- ==========================================
+                     ACTION BUTTONS
+                =========================================== -->
+
+                <div class="d-flex flex-wrap justify-content-between mt-4">
+
+                    <!-- Back Button -->
+
+                    <a
+                        href="{% url 'tickets' %}"
+                        class="btn btn-secondary">
+
+                        <i class="bi bi-arrow-left-circle"></i>
+                        Back
+
+                    </a>
+
+                    <!-- Right Buttons -->
+
+                    <div>
+
+                        <a
+                            href="{% url 'print_ticket' ticket.id %}"
+                            class="btn btn-primary"
+                            target="_blank">
+
+                            <i class="bi bi-printer-fill"></i>
+                            Print
+
+                        </a>
+
+                        <a
+                            href="{% url 'export_ticket_pdf' ticket.id %}"
+                            class="btn btn-success">
+
+                            <i class="bi bi-file-earmark-pdf-fill"></i>
+                            Export PDF
+
+                        </a>
+
+                        <a
+                            href="{% url 'update_ticket' ticket.id %}"
+                            class="btn btn-warning">
+
+                            <i class="bi bi-pencil-square"></i>
+                            Edit
+
+                        </a>
+
+                        <a
+                            href="{% url 'delete_ticket' ticket.id %}"
+                            class="btn btn-danger">
+
+                            <i class="bi bi-trash-fill"></i>
+                            Delete
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,505 @@
+{% extends 'support/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<div class="dashboard-header mb-5">
+
+    <div class="row align-items-center">
+
+        <!-- Welcome -->
+
+        <div class="col-lg-8">
+
+            <h2 class="fw-bold mb-2">
+
+                <span id="greeting"></span>,
+                {{ request.user.first_name|default:request.user.username }}
+                👋
+
+            </h2>
+
+            <p class="text-muted fs-5">
+
+                Welcome back to the Codinex IT Help Desk.
+
+                Manage client support requests quickly and efficiently.
+
+            </p>
+
+        </div>
+
+        <!-- Time -->
+
+        <div class="col-lg-4 text-lg-end">
+
+            <h5 id="currentDate" class="text-muted mb-2"></h5>
+
+            <h2 id="currentTime"
+                class="fw-bold text-primary">
+
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= COMPANY HERO ================= -->
+
+<div class="company-banner shadow-lg rounded-4">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-3 text-center">
+
+            <img src="{% static 'images/codinex_logo.png' %}"
+                 class="company-logo img-fluid">
+
+        </div>
+
+        <div class="col-lg-9">
+
+            <h1 class="fw-bold text-white mb-2">
+
+                Codinex Computers Limited
+
+            </h1>
+
+            <h4 class="text-white mb-3">
+
+                IT Help Desk Ticket Management System
+
+            </h4>
+
+            <p class="text-white-50">
+
+                Keeping your workplace productive through
+                efficient IT support and issue tracking.
+
+            </p>
+
+            <div class="mt-4">
+
+                <a href="{% url 'create_ticket' %}"
+
+                   class="btn btn-light btn-lg me-3 hero-btn">
+
+                    <i class="bi bi-plus-circle-fill"></i>
+
+                    Create Ticket
+
+                </a>
+
+                <a href="{% url 'tickets' %}"
+
+                   class="btn btn-outline-light btn-lg hero-btn">
+
+                    <i class="bi bi-ticket-perforated-fill"></i>
+
+                    Manage Tickets
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<br><br>
+
+<!-- ================= TODAY'S OVERVIEW CARDS ================= -->
+
+<div class="row g-4 mb-5">
+
+    <!-- Total Tickets -->
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="overview-card total-card">
+
+            <div class="overview-icon">
+
+                <i class="bi bi-ticket-perforated-fill"></i>
+
+            </div>
+
+            <div class="overview-content">
+
+                <small>Total Tickets</small>
+
+                <h2>{{ total_tickets }}</h2>
+
+                <span class="overview-footer">
+
+                    <i class="bi bi-arrow-up-circle"></i>
+
+                    Active Records
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Pending -->
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="overview-card pending-card">
+
+            <div class="overview-icon">
+
+                <i class="bi bi-hourglass-split"></i>
+
+            </div>
+
+            <div class="overview-content">
+
+                <small>Pending</small>
+
+                <h2>{{ pending_tickets }}</h2>
+
+                <span class="overview-footer">
+
+                    Waiting for Assignment
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Progress -->
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="overview-card progress-card">
+
+            <div class="overview-icon">
+
+                <i class="bi bi-tools"></i>
+
+            </div>
+
+            <div class="overview-content">
+
+                <small>In Progress</small>
+
+                <h2>{{ progress_tickets }}</h2>
+
+                <span class="overview-footer">
+
+                    Currently Being Worked On
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Resolved -->
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="overview-card resolved-card">
+
+            <div class="overview-icon">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+            </div>
+
+            <div class="overview-content">
+
+                <small>Resolved</small>
+
+                <h2>{{ resolved_tickets }}</h2>
+
+                <span class="overview-footer">
+
+                    Successfully Completed
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= QUICK ACCESS ================= -->
+
+<div class="mb-4">
+
+    <h3 class="fw-bold">
+
+        Quick Access
+
+    </h3>
+
+    <p class="text-muted">
+
+        Frequently used actions.
+
+    </p>
+
+</div>
+
+<div class="row g-4 mb-5">
+
+    <div class="col-md-4">
+
+        <a href="{% url 'create_ticket' %}" class="text-decoration-none">
+
+            <div class="action-card">
+
+                <i class="bi bi-plus-circle-fill"></i>
+
+                <h4>Create Ticket</h4>
+
+                <p>Submit a new IT support request.</p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <a href="{% url 'tickets' %}" class="text-decoration-none">
+
+            <div class="action-card">
+
+                <i class="bi bi-ticket-perforated-fill"></i>
+
+                <h4>Manage Tickets</h4>
+
+                <p>View and update all support requests.</p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="action-card disabled-card">
+
+            <i class="bi bi-bar-chart-fill"></i>
+
+            <h4>Reports</h4>
+
+            <p>Coming in Version 2.</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- RECENT TICKETS -->
+
+<div class="card border-0 shadow">
+
+<div class="card-header bg-dark text-white">
+
+<h5 class="mb-0">
+
+    <i class="bi bi-clock-history me-2"></i>
+
+    Recent Activity
+
+</h5>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle mb-0">
+
+<thead>
+
+<tr>
+
+<th>Ticket</th>
+
+<th>Client</th>
+
+<th>Phone Number or Email</th>
+
+<th>Status</th>
+
+<th></th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for ticket in recent_tickets %}
+
+<tr>
+
+<td>
+
+<strong>
+
+{{ ticket.ticket_number }}
+
+</strong>
+
+</td>
+
+<td>
+
+{{ ticket.client_name }}
+
+</td>
+
+<td>
+
+{{ ticket.phone_number }}
+
+</td>
+
+<td>
+
+{% if ticket.status == "Pending" %}
+
+<span class="badge bg-warning text-dark">
+
+Pending
+
+</span>
+
+{% elif ticket.status == "In Progress" %}
+
+<span class="badge bg-info">
+
+In Progress
+
+</span>
+
+{% else %}
+
+<span class="badge bg-success">
+
+Resolved
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<a href="{% url 'ticket_detail' ticket.id %}"
+
+class="btn btn-sm btn-outline-primary">
+
+View
+
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="5" class="text-center p-5">
+
+No recent tickets available.
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("currentTime").innerHTML =
+        now.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+
+    document.getElementById("currentDate").innerHTML =
+        now.toLocaleDateString(undefined,{
+            weekday:'long',
+            year:'numeric',
+            month:'long',
+            day:'numeric'
+        });
+
+    let greeting = "";
+
+    const hour = now.getHours();
+
+    if(hour < 12){
+
+        greeting = "Good Morning";
+
+    }
+    else if(hour < 17){
+
+        greeting = "Good Afternoon";
+
+    }
+    else{
+
+        greeting = "Good Evening";
+
+    }
+
+    document.getElementById("greeting").innerHTML = greeting;
+
+}
+
+updateClock();
+
+setInterval(updateClock,1000);
+
+</script>
+
+{% endblock %}

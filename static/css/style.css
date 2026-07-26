@@ -1,0 +1,528 @@
+/* ==========================================================
+   Codinex Help Desk System
+   Main Stylesheet
+========================================================== */
+
+/* ===========================
+   VARIABLES
+=========================== */
+
+:root{
+    --primary:#0d6efd;
+    --primary-dark:#084298;
+    --success:#198754;
+    --warning:orange;
+    --info:#17a2b8;
+
+    --bg:#f4f7fc;
+    --text:#2c3e50;
+
+    --radius:20px;
+    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --shadow-hover:0 18px 35px rgba(0,0,0,.15);
+
+    --transition:.35s;
+}
+
+/* ===========================
+   GENERAL
+=========================== */
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+a{
+    text-decoration:none;
+}
+
+.container{
+    max-width:1300px;
+}
+
+/* ===========================
+   NAVBAR
+=========================== */
+
+.navbar{
+    background:linear-gradient(90deg,var(--primary),var(--primary-dark)) !important;
+    padding:14px 0;
+}
+
+.navbar-brand{
+    font-size:20px;
+    font-weight:600;
+}
+
+.nav-link{
+    color:#fff !important;
+    margin-left:10px;
+    transition:.3s;
+}
+
+.nav-link:hover{
+    color:#ffd54f !important;
+}
+
+/* ===========================
+   COMMON CARD STYLES
+=========================== */
+
+.card,
+.dashboard-header,
+.overview-card,
+.action-card{
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+
+.card{
+    border:none;
+    overflow:hidden;
+}
+
+/* ===========================
+   DASHBOARD HEADER
+=========================== */
+
+.dashboard-header{
+    background:#fff;
+    padding:30px;
+}
+
+/* ===========================
+   COMPANY BANNER
+=========================== */
+
+.company-banner{
+    background:linear-gradient(135deg,var(--primary),#0a58ca);
+    padding:50px;
+    border-radius:25px;
+    color:#fff;
+}
+
+.company-logo{
+    width:180px;
+    background:#fff;
+    border-radius:50%;
+    padding:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+
+.hero-btn{
+    padding:12px 28px;
+    border-radius:12px;
+    font-weight:600;
+    transition:var(--transition);
+}
+
+.hero-btn:hover{
+    transform:translateY(-4px);
+}
+
+/* ===========================
+   OVERVIEW CARDS
+=========================== */
+
+.overview-card{
+    background:#fff;
+    padding:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    height:170px;
+    transition:var(--transition);
+}
+
+.overview-card:hover{
+    transform:translateY(-8px);
+    box-shadow:var(--shadow-hover);
+}
+
+.overview-content h2{
+    margin-top:8px;
+    font-size:42px;
+    font-weight:700;
+}
+
+.overview-content small{
+    font-size:15px;
+    color:gray;
+}
+
+.overview-footer{
+    display:block;
+    margin-top:15px;
+    color:#777;
+    font-size:14px;
+}
+
+.overview-icon{
+    font-size:55px;
+    opacity:.18;
+}
+
+/* Card Colors */
+
+.total-card{
+    border-left:7px solid var(--primary);
+}
+
+.total-card .overview-icon{
+    color:var(--primary);
+}
+
+.pending-card{
+    border-left:7px solid var(--warning);
+}
+
+.pending-card .overview-icon{
+    color:var(--warning);
+}
+
+.progress-card{
+    border-left:7px solid var(--info);
+}
+
+.progress-card .overview-icon{
+    color:var(--info);
+}
+
+.resolved-card{
+    border-left:7px solid var(--success);
+}
+
+.resolved-card .overview-icon{
+    color:var(--success);
+}
+
+/* ===========================
+   QUICK ACTIONS
+=========================== */
+
+.action-card{
+    background:#fff;
+    color:var(--text);
+    padding:35px;
+    text-align:center;
+    height:100%;
+    transition:var(--transition);
+}
+
+.action-card:hover{
+    background:var(--primary);
+    color:#fff;
+    transform:translateY(-10px);
+}
+
+.action-card i{
+    font-size:60px;
+    color:var(--primary);
+    transition:.3s;
+}
+
+.action-card:hover i{
+    color:#fff;
+}
+
+.action-card h4{
+    margin-top:18px;
+    font-weight:600;
+}
+
+.disabled-card{
+    opacity:.65;
+}
+
+/* ==========================================================
+   LOGIN PAGE
+========================================================== */
+
+.login-page{
+    min-height:100vh;
+    margin:0;
+    overflow:hidden;
+    position:relative;
+    background:
+        radial-gradient(circle at top left,#4da3ff33 0%,transparent 30%),
+        radial-gradient(circle at bottom right,#ffffff10 0%,transparent 35%),
+        linear-gradient(135deg,#012a4a,#01497c,#0d6efd);
+}
+
+/* ==========================================================
+   BACKGROUND WATERMARK
+========================================================== */
+
+.background-logo{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:430px;
+    opacity:.12;
+    filter:grayscale(100%);
+    pointer-events:none;
+    user-select:none;
+    z-index:1;
+    animation:floatLogo 12s ease-in-out infinite;
+}
+
+.container-fluid{
+    position:relative;
+    z-index:5;
+}
+
+/* ==========================================================
+   LEFT PANEL
+========================================================== */
+
+.login-left{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:flex-start;
+    padding:0 40px 0 70px;
+    color:#fff;
+}
+
+.left-content{
+    max-width:520px;
+}
+
+.login-left h1{
+    font-size:2.8rem;
+    font-weight:700;
+    margin-bottom:10px;
+}
+
+.login-left h4{
+    font-size:1.3rem;
+    font-weight:400;
+    margin-bottom:22px;
+    opacity:.95;
+}
+
+.login-left p{
+    font-size:16px;
+    line-height:1.8;
+    margin-bottom:35px;
+    opacity:.92;
+}
+
+/* ==========================================================
+   FEATURE CARDS
+========================================================== */
+
+.feature-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:35px;
+}
+
+.feature-card{
+    background:rgba(255,255,255,.10);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:16px;
+    padding:18px;
+    text-align:center;
+    transition:.3s;
+}
+
+.feature-card:hover{
+    transform:translateY(-5px);
+    background:rgba(255,255,255,.18);
+}
+
+.feature-card i{
+    display:block;
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.feature-card span{
+    font-size:13px;
+    font-weight:500;
+}
+
+/* ==========================================================
+   DATE & TIME
+========================================================== */
+
+.datetime{
+    margin-top:15px;
+}
+
+#currentDate{
+    font-size:15px;
+    margin-bottom:5px;
+}
+
+#currentTime{
+    font-size:1.7rem;
+    font-weight:700;
+}
+
+/* ==========================================================
+   LOGIN CARD
+========================================================== */
+
+.login-card{
+    width:100%;
+    max-width:390px;
+    padding:24px;
+    position:relative;
+    z-index:5;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+    animation:fadeUp .7s ease;
+}
+
+.login-card img{
+    width:60px;
+}
+
+.login-card h3{
+    color:#0d6efd;
+    font-size:1.6rem;
+    font-weight:700;
+    margin-bottom:5px;
+}
+
+.login-card p{
+    font-size:13px;
+    color:#666;
+}
+
+/* ==========================================================
+   FORM
+========================================================== */
+
+.form-label{
+    font-size:14px;
+    font-weight:600;
+}
+
+.input-group{
+    margin-top:5px;
+}
+
+.input-group-text{
+    width:45px;
+    justify-content:center;
+    background:#0d6efd;
+    color:#fff;
+    border:none;
+}
+
+.form-control{
+    height:42px;
+    border:1px solid #d6d6d6;
+    box-shadow:none;
+}
+
+.form-control:focus{
+    border-color:#0d6efd;
+    box-shadow:0 0 0 .18rem rgba(13,110,253,.15);
+}
+
+.btn-outline-secondary{
+    border-color:#d6d6d6;
+}
+
+/* ==========================================================
+   LOGIN BUTTON
+========================================================== */
+
+.login-btn{
+    height:44px;
+    border:none;
+    border-radius:10px;
+    background:#0d6efd;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    transition:.3s;
+}
+
+.login-btn:hover{
+    background:#0b5ed7;
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(13,110,253,.35);
+}
+
+/* ==========================================================
+   LOGIN FOOTER
+========================================================== */
+
+.footer{
+    margin-top:20px;
+    text-align:center;
+    font-size:11px;
+    line-height:1.7;
+    color:#777;
+}
+
+/* ==========================================================
+   ANIMATIONS
+========================================================== */
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes floatLogo{
+    0%,100%{
+        transform:translate(-50%,-50%);
+    }
+    50%{
+        transform:translate(-50%,-47%);
+    }
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width:991px){
+
+    .background-logo{
+        display:none;
+    }
+
+    .login-left{
+        display:none;
+    }
+
+    .login-card{
+        max-width:420px;
+        margin:20px;
+        padding:22px;
+    }
+}
+
+@media (max-width:576px){
+
+    .login-card{
+        margin:15px;
+        padding:20px;
+    }
+
+    .login-card h3{
+        font-size:1.4rem;
+    }
+}

@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>{{ ticket.ticket_number }}</title>
+
+<style>
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 22px;
+    color:#222;
+    background:white;
+    font-size:15px;
+}
+
+.header{
+    text-align:center;
+    border-bottom:3px solid #0d6efd;
+    padding-bottom:15px;
+    margin-bottom:20px;
+}
+
+.logo{
+    width:80px;
+    margin-bottom:8px;
+}
+
+.company{
+    font-size:26px;
+    font-weight:bold;
+    color:#0d6efd;
+}
+
+.system{
+    font-size:16px;
+    color:#555;
+    margin-top:3px;
+}
+
+.ticket-number{
+    margin-top:10px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.section-title{
+    background:#0d6efd;
+    color:white;
+    padding:7px 12px;
+    margin-top:16px;
+    font-size:17px;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+.label{
+    width:30%;
+    background:#f4f6f9;
+    font-weight:bold;
+}
+
+.description{
+    border:1px solid #ddd;
+    padding:16px;
+    line-height:1.7;
+    background:#fafafa;
+    min-height:110px;
+    max-height:110px;
+    overflow:hidden;
+}
+
+.signature{
+    margin-top:40px;
+}
+
+.signature td{
+    border:none;
+    width:33%;
+    text-align:center;
+    padding-top:30px;
+}
+
+.line{
+    width:190px;
+    border-top:1.5px solid #000;
+    margin:0 auto 8px auto;
+}
+
+.footer{
+    margin-top:25px;
+    text-align:center;
+    color:#777;
+    font-size:12px;
+    border-top:1px solid #ddd;
+    padding-top:10px;
+}
+
+.badge{
+    padding:6px 12px;
+    border-radius:4px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+@page{
+    size:A4;
+    margin:15mm;
+}
+
+</style>
+
+</head>
+
+<body onload="window.print()">
+
+<div class="header">
+
+<img src="{% static 'images/codinex_logo.png' %}" class="logo">
+
+<div class="company">
+Codinex Computers Limited
+</div>
+
+<div class="system">
+IT Help Desk Ticket Management System
+</div>
+
+<div class="ticket-number">
+Ticket No. {{ ticket.ticket_number }}
+</div>
+
+</div>
+
+<div class="section-title">
+Client Information
+</div>
+
+<table>
+
+<tr>
+
+<td class="label">Client Name</td>
+
+<td>{{ ticket.client_name }}</td>
+
+</tr>
+
+<tr>
+
+<td class="label">Phone Number or Email</td>
+
+<td>{{ ticket.phone_number }}</td>
+
+</tr>
+
+<tr>
+
+<td class="label">Assigned Technician</td>
+
+<td>{{ ticket.assigned_to|default:"Not Assigned" }}</td>
+
+</tr>
+
+<tr>
+
+<td class="label">Date Created</td>
+
+<td>{{ ticket.created_at|date:"d M Y H:i" }}</td>
+
+</tr>
+
+</table>
+
+<div class="section-title">
+Ticket Information
+</div>
+
+<table>
+
+<tr>
+
+<td class="label">Issue Title</td>
+
+<td>{{ ticket.issue_title }}</td>
+
+</tr>
+
+<tr>
+
+<td class="label">Priority</td>
+
+<td>
+
+{% if ticket.priority == "High" %}
+<span class="badge high">High</span>
+{% elif ticket.priority == "Medium" %}
+<span class="badge medium">Medium</span>
+{% else %}
+<span class="badge low">Low</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+<tr>
+
+<td class="label">Status</td>
+
+<td>
+
+{% if ticket.status == "Resolved" %}
+<span class="badge resolved">Resolved</span>
+{% elif ticket.status == "In Progress" %}
+<span class="badge progress">In Progress</span>
+{% else %}
+<span class="badge pending">Pending</span>
+{% endif %}
+
+</td>
+
+</tr>
+
+</table>
+
+<div class="section-title">
+Issue Description
+</div>
+
+<div class="description">
+
+{{ ticket.description|linebreaks }}
+
+</div>
+
+<table class="signature">
+
+<tr>
+
+<td>
+
+<div class="line"></div>
+
+<strong>Client Signature</strong>
+
+</td>
+
+<td>
+
+<div class="line"></div>
+
+<strong>Technician Signature</strong>
+
+</td>
+
+<td>
+
+<div class="line"></div>
+
+<strong>Manager Approval</strong>
+
+</td>
+
+</tr>
+
+</table>
+
+<div class="footer">
+
+<strong>Codinex Computers Limited</strong><br>
+
+IT Help Desk Ticket Management System<br>
+
+Generated on {{ ticket.created_at|date:"d M Y" }}
+
+</div>
+
+
+</body>
+
+</html>

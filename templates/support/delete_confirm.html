@@ -1,0 +1,115 @@
+{% extends 'support/base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-6">
+
+        <div class="card shadow border-0">
+
+            <div class="card-header bg-danger text-white">
+
+                <h4 class="mb-0">
+
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+
+                    Delete Support Ticket
+
+                </h4>
+
+            </div>
+
+            <div class="card-body text-center">
+
+                <i class="bi bi-trash display-1 text-danger"></i>
+
+                <h3 class="mt-3">
+
+                    Are you sure?
+
+                </h3>
+
+                <p class="text-muted">
+
+                    You are about to permanently delete the following support ticket.
+
+                </p>
+
+                <hr>
+
+                <table class="table">
+
+                    <tr>
+
+                        <th width="35%">Ticket Number</th>
+
+                        <td>{{ ticket.ticket_number }}</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Client</th>
+
+                        <td>{{ ticket.client_name }}</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Phone Number or Email</th>
+
+                        <td>{{ ticket.phone_number }}</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>Issue</th>
+
+                        <td>{{ ticket.issue_title }}</td>
+
+                    </tr>
+
+                </table>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+
+                        <a href="{% url 'tickets' %}"
+
+                           class="btn btn-secondary">
+
+                            <i class="bi bi-arrow-left-circle"></i>
+
+                            Cancel
+
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger">
+
+                            <i class="bi bi-trash-fill"></i>
+
+                            Delete Ticket
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

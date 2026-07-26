@@ -1,0 +1,167 @@
+{% extends "support/base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-9">
+
+        <div class="card shadow border-0">
+
+            <!-- ==========================================
+                 PAGE HEADER
+            =========================================== -->
+
+            <div class="card-header bg-primary text-white">
+
+                <h4 class="mb-0">
+
+                    <i class="bi bi-ticket-detailed-fill"></i>
+
+                    {% if form.instance.pk %}
+                        Update Support Ticket
+                    {% else %}
+                        Create New Support Ticket
+                    {% endif %}
+
+                </h4>
+
+            </div>
+
+            <!-- ==========================================
+                 TICKET FORM
+            =========================================== -->
+
+            <div class="card-body">
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <div class="row">
+
+                        <!-- Client Name -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Client Name
+                            </label>
+
+                            {{ form.client_name }}
+
+                        </div>
+
+                        <!-- Phone Number or Email -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Phone Number or Email
+                            </label>
+
+                            {{ form.phone_number }}
+
+                        </div>
+
+                        <!-- Issue Title -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Issue Title
+                            </label>
+
+                            {{ form.issue_title }}
+
+                        </div>
+
+                        <!-- Priority -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Priority
+                            </label>
+
+                            {{ form.priority }}
+
+                        </div>
+
+                        <!-- Assigned Technician -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Assigned Technician
+                            </label>
+
+                            {{ form.assigned_to }}
+
+                        </div>
+
+                        <!-- Status -->
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Status
+                            </label>
+
+                            {{ form.status }}
+
+                        </div>
+
+                        <!-- Issue Description -->
+
+                        <div class="col-12 mb-4">
+
+                            <label class="form-label fw-bold">
+                                Issue Description
+                            </label>
+
+                            {{ form.description }}
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- ==========================================
+                         ACTION BUTTONS
+                    =========================================== -->
+
+                    <div class="d-flex justify-content-between">
+
+                        <a
+                            href="{% url 'tickets' %}"
+                            class="btn btn-secondary">
+
+                            <i class="bi bi-arrow-left-circle"></i>
+                            Back
+
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="btn btn-success">
+
+                            <i class="bi bi-check-circle"></i>
+                            Save Ticket
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
