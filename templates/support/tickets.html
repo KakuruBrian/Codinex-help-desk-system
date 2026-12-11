@@ -1,3 +1,4 @@
+
 {% extends 'support/base.html' %}
 
 {% block content %}
@@ -6,17 +7,32 @@
     <div>
         <h2 class="fw-bold">
             <i class="bi bi-ticket-perforated-fill text-primary"></i>
-            Support Tickets
+            {% if can_manage %}
+                Support Tickets
+            {% elif user_role == "Technician" %}
+                Assigned Tickets
+            {% else %}
+                My Support Tickets
+            {% endif %}
         </h2>
+
         <p class="text-muted mb-0">
-            Manage all IT support requests submitted by clients.
+            {% if can_manage %}
+                Manage all IT support requests submitted by clients.
+            {% elif user_role == "Technician" %}
+                View and update the support tickets assigned to you.
+            {% else %}
+                View and track your submitted support requests.
+            {% endif %}
         </p>
     </div>
 
-    <a href="{% url 'create_ticket' %}" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i>
-        New Ticket
-    </a>
+    {% if can_manage or user_role == "Requester" %}
+        <a href="{% url 'create_ticket' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            New Ticket
+        </a>
+    {% endif %}
 </div>
 
 <!-- Search -->
@@ -52,7 +68,13 @@
 
     <div class="card-header bg-primary text-white">
         <h5 class="mb-0">
-            All Support Tickets
+            {% if can_manage %}
+                All Support Tickets
+            {% elif user_role == "Technician" %}
+                Tickets Assigned to Me
+            {% else %}
+                My Submitted Tickets
+            {% endif %}
         </h5>
     </div>
 
@@ -112,23 +134,30 @@
 
                     <td>
 
+                        <!-- Everyone who can see a ticket can view it -->
                         <a href="{% url 'ticket_detail' ticket.pk %}"
                            class="btn btn-sm btn-outline-primary"
                            title="View">
                             <i class="bi bi-eye"></i>
                         </a>
 
-                        <a href="{% url 'update_ticket' ticket.pk %}"
-                           class="btn btn-sm btn-outline-warning"
-                           title="Edit">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
+                        <!-- Managers, support agents and the assigned technician can update -->
+                        {% if can_manage or ticket.assigned_to_id == request.user.id %}
+                            <a href="{% url 'update_ticket' ticket.pk %}"
+                               class="btn btn-sm btn-outline-warning"
+                               title="Update">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        {% endif %}
 
-                        <a href="{% url 'delete_ticket' ticket.pk %}"
-                           class="btn btn-sm btn-outline-danger"
-                           title="Delete">
-                            <i class="bi bi-trash"></i>
-                        </a>
+                        <!-- Only managers and support agents can delete -->
+                        {% if can_manage %}
+                            <a href="{% url 'delete_ticket' ticket.pk %}"
+                               class="btn btn-sm btn-outline-danger"
+                               title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        {% endif %}
 
                     </td>
 
@@ -146,7 +175,13 @@
                         </h5>
 
                         <p class="text-muted mb-0">
-                            Create your first support ticket.
+                            {% if user_role == "Technician" %}
+                                You currently have no tickets assigned to you.
+                            {% elif user_role == "Requester" %}
+                                You haven't submitted any support tickets yet.
+                            {% else %}
+                                There are currently no support tickets.
+                            {% endif %}
                         </p>
 
                     </td>

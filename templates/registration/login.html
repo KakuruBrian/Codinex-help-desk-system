@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,22 +9,25 @@
 
     <title>Codinex Help Desk | Login</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}">
 </head>
 
 <body class="login-page">
 
-    <!-- Background Logo -->
     <img
         src="{% static 'images/codinex_logo.png' %}"
         alt="Codinex Logo"
@@ -33,9 +37,7 @@
 
         <div class="row vh-100">
 
-            <!-- ==========================================
-                 LEFT INFORMATION PANEL
-            =========================================== -->
+            <!-- Information Panel -->
 
             <div class="col-lg-7 d-none d-lg-flex login-left">
 
@@ -80,9 +82,7 @@
 
             </div>
 
-            <!-- ==========================================
-                 LOGIN PANEL
-            =========================================== -->
+            <!-- Login Panel -->
 
             <div class="col-lg-5 col-12 d-flex justify-content-center align-items-center">
 
@@ -101,15 +101,30 @@
 
                     </div>
 
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
                     <form method="POST">
 
                         {% csrf_token %}
 
                         {% if form.errors %}
-                        <div class="alert alert-danger">
-                            <i class="bi bi-exclamation-triangle-fill"></i>
-                            Invalid username or password.
-                        </div>
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                Invalid username or password.
+                            </div>
                         {% endif %}
 
                         <!-- Username -->
@@ -191,9 +206,7 @@
                                 <label
                                     class="form-check-label"
                                     for="remember">
-
                                     Remember Me
-
                                 </label>
 
                             </div>
@@ -207,12 +220,25 @@
                             class="btn login-btn w-100">
 
                             <i class="bi bi-box-arrow-in-right"></i>
-
                             Sign In
 
                         </button>
 
                     </form>
+
+                    <div class="text-center mt-3">
+
+                        <span class="small text-muted">
+                            Don't have an account?
+                        </span>
+
+                        <a
+                            href="{% url 'register' %}"
+                            class="fw-semibold">
+                            Create an Account
+                        </a>
+
+                    </div>
 
                     <hr>
 
@@ -226,7 +252,7 @@
 
                         <br>
 
-                        Version 1.0
+                        Version 2.0
 
                         <br>
 
@@ -279,6 +305,7 @@
 
     </script>
 
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+</body>
 </html>

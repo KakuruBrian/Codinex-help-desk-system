@@ -112,6 +112,117 @@
                         </a>
                     </li>
 
+
+
+<!-- Notification Bell -->
+<li class="nav-item dropdown ms-lg-3">
+
+    <a class="nav-link position-relative"
+       href="#"
+       id="notificationDropdown"
+       role="button"
+       data-bs-toggle="dropdown"
+       aria-expanded="false"
+       aria-label="Notifications">
+
+        <i class="bi bi-bell-fill fs-5"></i>
+
+        {% if navbar_unread_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle
+                         badge rounded-pill bg-danger">
+                {{ navbar_unread_count }}
+                <span class="visually-hidden">unread notifications</span>
+            </span>
+        {% endif %}
+
+    </a>
+
+    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0"
+        aria-labelledby="notificationDropdown"
+        style="width: 340px; max-width: 90vw;">
+
+        <li class="p-3 border-bottom d-flex justify-content-between align-items-center">
+
+            <strong>Notifications</strong>
+
+            <span class="badge bg-primary">
+                {{ navbar_unread_count }} Unread
+            </span>
+
+        </li>
+
+        {% for notification in navbar_notifications %}
+
+            <li>
+                {% if notification.ticket %}
+                    <a href="{% url 'open_notification' notification.id %}"
+                       class="dropdown-item py-3
+                       {% if not notification.is_read %}bg-light{% endif %}">
+
+                        <div class="d-flex gap-2">
+
+                            <i class="bi bi-bell-fill text-primary mt-1"></i>
+
+                            <div class="flex-grow-1 text-wrap">
+
+                                <strong class="d-block">
+                                    {{ notification.title }}
+                                </strong>
+
+                                <small class="text-muted">
+                                    {{ notification.message|truncatechars:75 }}
+                                </small>
+
+                                <small class="d-block text-secondary mt-1">
+                                    {{ notification.created_at|timesince }} ago
+                                </small>
+
+                            </div>
+
+                            {% if not notification.is_read %}
+                                <span class="badge bg-primary align-self-start">
+                                    New
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </a>
+                {% else %}
+                    <div class="dropdown-item py-3
+                         {% if not notification.is_read %}bg-light{% endif %}">
+
+                        <strong class="d-block">{{ notification.title }}</strong>
+
+                        <small class="text-muted">
+                            {{ notification.message|truncatechars:75 }}
+                        </small>
+
+                    </div>
+                {% endif %}
+            </li>
+
+        {% empty %}
+
+            <li class="text-center text-muted p-4">
+                <i class="bi bi-bell-slash fs-3"></i>
+                <p class="mb-0 mt-2">No notifications yet.</p>
+            </li>
+
+        {% endfor %}
+
+            <li class="border-top p-2 text-center">
+                <a href="{% url 'notifications' %}"
+                class="text-decoration-none fw-semibold">
+                    View All Notifications
+                </a>
+            </li>
+
+        </ul>
+
+    </li>
+
+                    
                     <li class="nav-item ms-3">
                         <span class="text-white">
                             <i class="bi bi-person-circle"></i>
@@ -182,6 +293,339 @@
 
     </main>
 
+    {% if staff_chat_enabled %}
+
+<style>
+
+    .floating-chat-button {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 62px;
+        height: 62px;
+        border: none;
+        border-radius: 50%;
+        background: #0d6efd;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        text-decoration: none;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+        z-index: 1050;
+        transition: all 0.25s ease;
+    }
+
+    .floating-chat-button:hover {
+        background: #084298;
+        color: white;
+        transform: translateY(-5px);
+    }
+
+    .chat-unread-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #dc3545;
+        color: white;
+        border-radius: 50%;
+        min-width: 23px;
+        height: 23px;
+        padding: 2px 5px;
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .staff-chat-popup {
+        display: none;
+        position: fixed;
+        bottom: 105px;
+        right: 30px;
+        width: 650px;
+        height: 470px;
+        max-width: calc(100vw - 30px);
+        max-height: calc(100vh - 140px);
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 8px 35px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        z-index: 1049;
+        flex-direction: column;
+    }
+
+    .staff-chat-popup.active {
+        display: flex;
+    }
+
+    .staff-chat-header {
+        background: #0d6efd;
+        color: white;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .staff-chat-header small {
+        opacity: 0.85;
+        font-size: 11px;
+    }
+
+    .staff-chat-close {
+        border: none;
+        background: transparent;
+        color: white;
+        font-size: 19px;
+    }
+
+    .staff-chat-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .staff-chat-sidebar {
+        width: 210px;
+        min-width: 190px;
+        border-right: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .staff-conversation-item {
+        padding: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f1f1;
+        transition: background 0.2s;
+    }
+
+    .staff-conversation-item:hover,
+    .staff-conversation-item.selected {
+        background: #edf4ff;
+    }
+
+    .staff-conversation-item strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .staff-conversation-item small {
+        display: block;
+        color: #777;
+        font-size: 11px;
+        margin-top: 3px;
+    }
+
+    .staff-chat-main {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .staff-chat-selected-header {
+        padding: 13px;
+        border-bottom: 1px solid #e9ecef;
+        font-weight: 600;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .staff-chat-messages {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f7f9fc;
+    }
+
+    .staff-message {
+        max-width: 85%;
+        width: fit-content;
+        padding: 9px 12px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .staff-message.own {
+        margin-left: auto;
+        background: #0d6efd;
+        color: white;
+        border-bottom-right-radius: 3px;
+    }
+
+    .staff-message.other {
+        background: white;
+        color: #212529;
+        border-bottom-left-radius: 3px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+
+    .staff-message small {
+        display: block;
+        margin-top: 5px;
+        font-size: 10px;
+        opacity: 0.75;
+        text-align: right;
+    }
+
+    .staff-chat-form {
+        padding: 10px;
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid #e9ecef;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 576px) {
+        .floating-chat-button {
+            bottom: 20px;
+            right: 18px;
+            width: 55px;
+            height: 55px;
+            font-size: 24px;
+        }
+
+        .staff-chat-popup {
+            bottom: 85px;
+            right: 10px;
+            width: calc(100vw - 20px);
+            height: min(520px, calc(100vh - 110px));
+            max-width: none;
+        }
+
+        .staff-chat-sidebar {
+            width: 125px;
+            min-width: 125px;
+        }
+    }
+
+</style>
+
+
+
+<!-- Floating Staff Chat Button -->
+<button
+    type="button"
+    class="floating-chat-button"
+    id="staffChatToggle"
+    title="Open Staff Chat"
+    aria-label="Open Staff Chat">
+
+    <i class="bi bi-chat-dots-fill"></i>
+
+    {% if unread_chat_count > 0 %}
+        <span class="chat-unread-badge" id="chatUnreadBadge">
+            {{ unread_chat_count }}
+        </span>
+    {% else %}
+        <span class="chat-unread-badge d-none" id="chatUnreadBadge">0</span>
+    {% endif %}
+</button>
+
+<!-- Staff Chat Popup -->
+<div class="staff-chat-popup" id="staffChatPopup">
+
+    <!-- Header -->
+    <div class="staff-chat-header">
+
+        <div>
+            <strong>
+                <i class="bi bi-chat-dots-fill me-2"></i>
+                Codinex Staff Chat
+            </strong>
+            <small class="d-block">Internal staff messaging</small>
+        </div>
+
+        <button type="button"
+                class="staff-chat-close"
+                id="staffChatClose"
+                aria-label="Close chat">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="staff-chat-body">
+
+        <!-- Conversation List -->
+        <div class="staff-chat-sidebar" id="staffChatSidebar">
+
+            <div class="p-3 border-bottom">
+                <strong>Conversations</strong>
+            </div>
+
+            <div id="staffConversationList">
+                <div class="text-center text-muted p-4">
+                    Loading conversations...
+                </div>
+            </div>
+
+            <div class="border-top p-2">
+                <a href="{% url 'chat_inbox' %}"
+                   class="text-decoration-none small">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>
+                    Open full chat
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Message Panel -->
+        <div class="staff-chat-main">
+
+            <div class="staff-chat-selected-header" id="staffChatSelectedHeader">
+                <i class="bi bi-chat-square-text me-2"></i>
+                Select a conversation
+            </div>
+
+            <div class="staff-chat-messages" id="staffChatMessages">
+                <div class="text-center text-muted mt-5">
+                    <i class="bi bi-chat-square-dots fs-1"></i>
+                    <p class="mt-2">Choose a conversation to view messages.</p>
+                </div>
+            </div>
+
+            <!-- Message Form -->
+            <form id="staffChatForm" class="staff-chat-form d-none">
+
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    id="staffChatInput"
+                    class="form-control"
+                    placeholder="Type a message..."
+                    maxlength="10000"
+                    autocomplete="off"
+                    required>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+
+
     <!-- ==========================================
          FOOTER
     =========================================== -->
@@ -201,7 +645,7 @@
             <br>
 
             <small class="text-muted">
-                Version 1.0 | Developed by Brian Kakuru
+                Version 2.0 | Developed by Brian Kakuru
             </small>
 
         </div>
@@ -211,6 +655,237 @@
     <!-- Bootstrap JavaScript -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% if staff_chat_enabled %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const toggle = document.getElementById("staffChatToggle");
+    const popup = document.getElementById("staffChatPopup");
+    const close = document.getElementById("staffChatClose");
+
+    if (!toggle || !popup || !close) return;
+
+    const conversationList = document.getElementById("staffConversationList");
+    const messagesPanel = document.getElementById("staffChatMessages");
+    const selectedHeader = document.getElementById("staffChatSelectedHeader");
+    const chatForm = document.getElementById("staffChatForm");
+    const chatInput = document.getElementById("staffChatInput");
+    const unreadBadge = document.getElementById("chatUnreadBadge");
+
+    let selectedConversationId = null;
+
+    const conversationsUrl = "{% url 'chat_widget_conversations' %}";
+    const messagesUrl = id =>
+        `/chat/widget/${id}/messages/`;
+    const sendUrl = id =>
+        `/chat/widget/${id}/send/`;
+
+    function getCookie(name) {
+        const cookies = document.cookie.split(";");
+
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+                return decodeURIComponent(cookie.substring(name.length + 1));
+            }
+        }
+
+        return "";
+    }
+
+    function updateUnreadBadge(count) {
+        if (!unreadBadge) return;
+
+        unreadBadge.textContent = count;
+        unreadBadge.classList.toggle("d-none", count <= 0);
+    }
+
+    async function loadConversations() {
+        try {
+            const response = await fetch(conversationsUrl);
+
+            if (!response.ok) {
+                throw new Error("Could not load conversations.");
+            }
+
+            const data = await response.json();
+
+            conversationList.replaceChildren();
+
+            let totalUnread = 0;
+
+            if (!data.conversations.length) {
+                conversationList.textContent = "No conversations yet.";
+                return;
+            }
+
+            data.conversations.forEach(conversation => {
+                totalUnread += conversation.unread;
+
+                const item = document.createElement("div");
+                item.className = "staff-conversation-item";
+
+                if (conversation.id === selectedConversationId) {
+                    item.classList.add("selected");
+                }
+
+                const title = document.createElement("strong");
+                title.textContent = conversation.title;
+
+                const preview = document.createElement("small");
+                preview.textContent = conversation.last_message;
+
+                item.append(title, preview);
+
+                if (conversation.unread > 0) {
+                    const badge = document.createElement("span");
+                    badge.className = "badge bg-danger mt-1";
+                    badge.textContent = conversation.unread;
+                    item.appendChild(badge);
+                }
+
+                item.addEventListener("click", function () {
+                    selectConversation(conversation.id, conversation.title);
+                });
+
+                conversationList.appendChild(item);
+            });
+
+            updateUnreadBadge(totalUnread);
+
+        } catch (error) {
+            conversationList.textContent = error.message;
+        }
+    }
+
+    async function selectConversation(id, title) {
+        selectedConversationId = id;
+
+        selectedHeader.textContent = title;
+        messagesPanel.textContent = "Loading messages...";
+        chatForm.classList.remove("d-none");
+
+        await loadMessages();
+
+        await loadConversations();
+    }
+
+    async function loadMessages() {
+        if (!selectedConversationId) return;
+
+        try {
+            const response = await fetch(messagesUrl(selectedConversationId));
+
+            if (!response.ok) {
+                throw new Error("Could not load messages.");
+            }
+
+            const data = await response.json();
+
+            messagesPanel.replaceChildren();
+
+            data.messages.forEach(message => {
+                const bubble = document.createElement("div");
+                bubble.className = "staff-message " +
+                    (message.mine ? "own" : "other");
+
+                if (!message.mine) {
+                    const sender = document.createElement("strong");
+                    sender.textContent = message.sender;
+                    sender.style.display = "block";
+                    sender.style.marginBottom = "4px";
+                    bubble.appendChild(sender);
+                }
+
+                const content = document.createElement("div");
+                content.textContent = message.content;
+
+                const time = document.createElement("small");
+                time.textContent = message.created_at;
+
+                bubble.append(content, time);
+                messagesPanel.appendChild(bubble);
+            });
+
+            if (!data.messages.length) {
+                messagesPanel.textContent = "No messages yet. Start the conversation!";
+            }
+
+            messagesPanel.scrollTop = messagesPanel.scrollHeight;
+
+        } catch (error) {
+            messagesPanel.textContent = error.message;
+        }
+    }
+
+    toggle.addEventListener("click", async function () {
+        popup.classList.toggle("active");
+
+        if (popup.classList.contains("active")) {
+            await loadConversations();
+        }
+    });
+
+    close.addEventListener("click", function () {
+        popup.classList.remove("active");
+    });
+
+    chatForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const content = chatInput.value.trim();
+
+        if (!content || !selectedConversationId) return;
+
+        const formData = new FormData();
+        formData.append("content", content);
+
+        try {
+            const response = await fetch(sendUrl(selectedConversationId), {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Unable to send message.");
+                return;
+            }
+
+            chatInput.value = "";
+
+            await loadMessages();
+            await loadConversations();
+
+            chatInput.focus();
+
+        } catch (error) {
+            alert("Message could not be sent. Please try again.");
+        }
+    });
+
+    // Refresh messages and unread counts while the popup is open.
+    setInterval(function () {
+        if (popup.classList.contains("active")) {
+            loadConversations();
+
+            if (selectedConversationId) {
+                loadMessages();
+            }
+        }
+    }, 5000);
+
+});
+
+</script>
+{% endif %}
 
     {% block scripts %}
     {% endblock %}

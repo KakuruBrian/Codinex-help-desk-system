@@ -1,0 +1,391 @@
+
+{% extends 'support/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-bar-chart-line-fill text-primary"></i>
+                Reports & Analytics
+            </h2>
+
+            <p class="text-muted mb-0">
+                Monitor IT support performance and ticket statistics.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'export_reports_pdf' %}?start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+            class="btn btn-danger"
+        >
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+            Download PDF
+        </a>
+    </div>
+
+    <!-- Date Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Start Date</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        class="form-control"
+                        value="{{ start_date }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">End Date</label>
+                    <input
+                        type="date"
+                        name="end_date"
+                        class="form-control"
+                        value="{{ end_date }}"
+                    >
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel-fill"></i>
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'reports' %}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total Tickets</p>
+                            <h3 class="fw-bold">{{ total_tickets }}</h3>
+                        </div>
+                        <i class="bi bi-ticket-perforated-fill fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Tickets received</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Pending</p>
+                            <h3 class="fw-bold text-warning">{{ pending_tickets }}</h3>
+                        </div>
+                        <i class="bi bi-clock-history fs-1 text-warning"></i>
+                    </div>
+                    <small class="text-muted">Awaiting attention</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">In Progress</p>
+                            <h3 class="fw-bold text-info">{{ progress_tickets }}</h3>
+                        </div>
+                        <i class="bi bi-arrow-repeat fs-1 text-info"></i>
+                    </div>
+                    <small class="text-muted">Currently being handled</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Resolved</p>
+                            <h3 class="fw-bold text-success">{{ resolved_tickets }}</h3>
+                        </div>
+                        <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+                    </div>
+                    <small class="text-muted">Successfully completed</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Resolution Rate -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0">Ticket Resolution Rate</h5>
+
+                <h5 class="fw-bold text-success mb-0">
+                    {{ resolution_rate }}%
+                </h5>
+            </div>
+
+            <div class="progress" style="height: 12px;">
+                <div
+                    class="progress-bar bg-success"
+                    role="progressbar"
+                    data-resolution="{{ resolution_rate }}"
+                    aria-valuenow="{{ resolution_rate }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                ></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+
+        <!-- Ticket Trends -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-graph-up text-primary"></i>
+                        Ticket Trends
+                    </h5>
+
+                    <p class="text-muted small">
+                        Tickets received over the last seven days.
+                    </p>
+
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="ticketTrendsChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Distribution -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-pie-chart-fill text-primary"></i>
+                        Priority Distribution
+                    </h5>
+
+                    <p class="text-muted small">
+                        Breakdown of tickets according to priority.
+                    </p>
+
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Technician Performance -->
+    {% if technician_performance != None %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-people-fill text-primary"></i>
+                Technician Performance
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Technician</th>
+                            <th>Total Assigned</th>
+                            <th>Resolved</th>
+                            <th>Pending</th>
+                            <th>In Progress</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for technician in technician_performance %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ technician.assigned_to__username }}
+                            </td>
+
+                            <td>{{ technician.total }}</td>
+
+                            <td class="text-success">
+                                {{ technician.resolved }}
+                            </td>
+
+                            <td class="text-warning">
+                                {{ technician.pending }}
+                            </td>
+
+                            <td class="text-info">
+                                {{ technician.in_progress }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No technician performance data available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Safely transfer Django data to JavaScript -->
+{{ ticket_trends|json_script:"ticket-trends-data" }}
+{{ priority_labels|json_script:"priority-labels-data" }}
+{{ priority_totals|json_script:"priority-totals-data" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Resolution progress bar
+    const progressBar = document.querySelector("[data-resolution]");
+
+    if (progressBar) {
+        const rate = Number(progressBar.dataset.resolution);
+        progressBar.style.width = `${rate}%`;
+    }
+
+    // Read chart data supplied by Django
+    const trendElement = document.getElementById("ticket-trends-data");
+    const priorityLabelsElement = document.getElementById("priority-labels-data");
+    const priorityTotalsElement = document.getElementById("priority-totals-data");
+
+    if (!trendElement || !priorityLabelsElement || !priorityTotalsElement) {
+        console.error("Reports chart data could not be loaded.");
+        return;
+    }
+
+    const trendData = JSON.parse(trendElement.textContent);
+    const priorityLabels = JSON.parse(priorityLabelsElement.textContent);
+    const priorityValues = JSON.parse(priorityTotalsElement.textContent);
+
+    // Prepare ticket trend values
+    const trendLabels = trendData.map(item => item.date);
+    const trendValues = trendData.map(item => item.total);
+
+    // Ticket Trends Chart
+    const trendCanvas = document.getElementById("ticketTrendsChart");
+
+    if (trendCanvas) {
+        new Chart(trendCanvas, {
+            type: "line",
+
+            data: {
+                labels: trendLabels,
+
+                datasets: [{
+                    label: "Tickets Created",
+                    data: trendValues,
+                    borderColor: "#0d6efd",
+                    backgroundColor: "rgba(13, 110, 253, 0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#0d6efd"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Priority Distribution Chart
+    const priorityCanvas = document.getElementById("priorityChart");
+
+    if (priorityCanvas) {
+        new Chart(priorityCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: priorityLabels,
+
+                datasets: [{
+                    data: priorityValues,
+                    backgroundColor: [
+                        "#198754",
+                        "#ffc107",
+                        "#dc3545"
+                    ],
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}
